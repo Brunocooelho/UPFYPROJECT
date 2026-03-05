@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upfy · Gestão de Performance</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*──────────────────────────────────
+  TOKENS
+──────────────────────────────────*/
+:root{
+  --bg:#050510;
+  --bg2:#090920;
+  --surf:rgba(255,255,255,0.04);
+  --surf2:rgba(255,255,255,0.07);
+  --surf3:rgba(255,255,255,0.11);
+  --bdr:rgba(255,255,255,0.08);
+  --bdr2:rgba(255,255,255,0.14);
+  --txt:#EEEEFF;
+  --txt2:rgba(238,238,255,0.52);
+  --txt3:rgba(238,238,255,0.25);
+  --blue:#1A14FF;
+  --blue-l:#4A44FF;
+  --blue-ll:#7B78FF;
+  --blue-gw:rgba(26,20,255,0.45);
+  --blue-gs:rgba(26,20,255,0.12);
+  --cyan:#0EA5E9;
+  --cyan-gs:rgba(14,165,233,0.10);
+  --purple:#7C3AED;
+  --purp-gs:rgba(124,58,237,0.10);
+  --emerald:#10B981;
+  --em-gs:rgba(16,185,129,0.10);
+  --green:#10B981;
+  --green-gs:rgba(16,185,129,0.12);
+  --amber:#F59E0B;
+  --amber-gs:rgba(245,158,11,0.12);
+  --orange:#F97316;
+  --orange-gs:rgba(249,115,22,0.12);
+  --red:#EF4444;
+  --red-gs:rgba(239,68,68,0.12);
+  --r:20px;
+  --r-lg:24px;
+  --r-sm:12px;
+}
+
+/*──────────────────────────────────
+  RESET & BASE
+──────────────────────────────────*/
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  font-family:'Figtree',sans-serif;
+  background:var(--bg);
+  color:var(--txt);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{cursor:pointer;font-family:inherit}
+input{font-family:inherit}
+a{color:inherit;text-decoration:none}
+
+/*──────────────────────────────────
+  BG ORBS (global)
+──────────────────────────────────*/
+.orb{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.o1{width:600px;height:600px;top:-180px;left:-140px;background:radial-gradient(circle,rgba(26,20,255,0.22) 0%,transparent 70%)}
+.o2{width:500px;height:500px;top:300px;right:-140px;background:radial-gradient(circle,rgba(124,58,237,0.14) 0%,transparent 70%)}
+.o3{width:400px;height:400px;bottom:-100px;left:30%;background:radial-gradient(circle,rgba(14,165,233,0.09) 0%,transparent 70%)}
+
+/*──────────────────────────────────
+  NAV
+──────────────────────────────────*/
+#nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;height:80px;
+  background:rgba(5,5,16,0.80);
+  border-bottom:1px solid var(--bdr);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  cursor:pointer;
+}
+.upfy-logo svg{height:28px;width:auto}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-link{
+  font-size:13px;font-weight:600;
+  padding:7px 14px;border-radius:100px;
+  color:var(--txt2);border:1px solid transparent;
+  transition:all .2s;cursor:pointer;
+  letter-spacing:0.01em;
+}
+.nav-link:hover{color:var(--txt);background:var(--surf)}
+.nav-link.active{color:var(--txt);background:var(--surf2);border-color:var(--bdr2)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.btn-save-nav{
+  font-size:12px;font-weight:700;letter-spacing:.05em;
+  padding:7px 16px;border-radius:100px;
+  background:var(--blue);border:none;color:#fff;
+  transition:all .2s;
+  box-shadow:0 0 14px var(--blue-gw);
+}
+.btn-save-nav:hover{background:var(--blue-l);transform:translateY(-1px)}
+.nav-burger{display:none;flex-direction:column;gap:4px;padding:8px;cursor:pointer}
+.nav-burger span{display:block;width:20px;height:2px;background:var(--txt2);border-radius:2px;transition:.2s}
+@media(max-width:720px){
+  .nav-links{display:none}.nav-burger{display:flex}
+}
+
+/*──────────────────────────────────
+  PAGES
+──────────────────────────────────*/
+.page{display:none;min-height:100vh;padding-top:80px}
+.page.active{display:block}
+.container{max-width:880px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+
+/*──────────────────────────────────
+  SECTION HEADER BANDS
+──────────────────────────────────*/
+.sec-band{
+  padding:36px 0 28px;
+  position:relative;
+}
+.sec-band::before{
+  content:'';position:absolute;top:0;left:-9999px;right:-9999px;
+  height:1px;background:var(--bdr);
+}
+.sec-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  padding:5px 14px;border-radius:100px;margin-bottom:14px;
+}
+.sec-h1{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.sec-sub{font-size:14px;color:var(--txt2);margin-top:8px;max-width:540px;line-height:1.6}
+
+/* Section specific eyebrow colors */
+.ey-blue{background:rgba(26,20,255,.15);color:var(--blue-ll);border:1px solid rgba(26,20,255,.25)}
+.ey-cyan{background:rgba(14,165,233,.12);color:var(--cyan);border:1px solid rgba(14,165,233,.22)}
+.ey-purp{background:rgba(124,58,237,.12);color:#A78BFA;border:1px solid rgba(124,58,237,.22)}
+.ey-em{background:rgba(16,185,129,.12);color:var(--emerald);border:1px solid rgba(16,185,129,.22)}
+
+/*──────────────────────────────────
+  GLASS CARD
+──────────────────────────────────*/
+.glass{
+  background:var(--surf);
+  border:1px solid var(--bdr);
+  border-radius:var(--r);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.glass-md{background:var(--surf2);border:1px solid var(--bdr2);border-radius:var(--r);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+
+/*──────────────────────────────────
+  METRIC PILL QUALITY SYSTEM
+──────────────────────────────────*/
+.q-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;padding:3px 9px;border-radius:100px;
+  margin-top:6px;
+}
+.q-ex {background:var(--green-gs); color:var(--green);  border:1px solid rgba(16,185,129,.25)}
+.q-gd {background:rgba(26,20,255,.12);color:var(--blue-ll);border:1px solid rgba(26,20,255,.22)}
+.q-md {background:var(--amber-gs); color:var(--amber);  border:1px solid rgba(245,158,11,.25)}
+.q-bd {background:var(--red-gs);   color:var(--red);    border:1px solid rgba(239,68,68,.25)}
+
+/*──────────────────────────────────
+  INPUTS — unified style
+──────────────────────────────────*/
+.field{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--bdr);
+  border-radius:var(--r-sm);
+  padding:14px 16px;
+  transition:border-color .2s,background .2s;
+}
+.field:focus-within{
+  border-color:rgba(74,68,255,.5);
+  background:rgba(74,68,255,.06);
+}
+.field-label{
+  font-size:10px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--txt3);margin-bottom:8px;
+}
+.field-wrap{position:relative}
+.field-pre,.field-suf{
+  position:absolute;top:50%;transform:translateY(-50%);
+  font-size:13px;font-weight:600;color:var(--txt2);pointer-events:none;
+}
+.field-pre{left:0}.field-suf{right:0}
+.field-wrap.has-pre input{padding-left:22px}
+.field-wrap.has-suf input{padding-right:26px}
+.field-wrap input{
+  background:transparent;border:none;
+  border-bottom:1px solid var(--bdr2);
+  outline:none;width:100%;
+  font-family:'Figtree',sans-serif;
+  font-size:20px;font-weight:700;
+  color:var(--txt);padding-bottom:4px;
+  -moz-appearance:textfield;
+  transition:border-color .2s;
+}
+.field-wrap input:focus{border-bottom-color:var(--blue-l)}
+.field-wrap input::-webkit-outer-spin-button,
+.field-wrap input::-webkit-inner-spin-button{-webkit-appearance:none}
+
+/* Range */
+.range-row{display:flex;align-items:center;gap:10px;margin-top:10px}
+input[type=range]{
+  -webkit-appearance:none;flex:1;height:2px;
+  background:var(--bdr2);border-radius:2px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:#fff;border:3px solid var(--blue-l);
+  box-shadow:0 0 8px var(--blue-gw);transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+.range-val{font-size:11px;font-weight:700;color:var(--blue-ll);min-width:52px;text-align:right}
+
+/*──────────────────────────────────
+  RESULT CARDS
+──────────────────────────────────*/
+.res-card{
+  border-radius:16px;padding:16px 14px;
+  transition:transform .2s;
+}
+.res-card:hover{transform:translateY(-2px)}
+.res-card .rc-lbl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.res-card .rc-val{font-size:22px;font-weight:800;line-height:1}
+.res-card .rc-sub{font-size:10px;color:var(--txt3);margin-top:5px}
+
+.rc-neut{background:var(--surf);border:1px solid var(--bdr);color:var(--txt)}
+.rc-ex  {background:var(--green-gs);border:1px solid rgba(16,185,129,.2);color:var(--green)}
+.rc-gd  {background:rgba(26,20,255,.10);border:1px solid rgba(26,20,255,.2);color:var(--blue-ll)}
+.rc-md  {background:var(--amber-gs);border:1px solid rgba(245,158,11,.2);color:var(--amber)}
+.rc-bd  {background:var(--red-gs);border:1px solid rgba(239,68,68,.2);color:var(--red)}
+
+/*──────────────────────────────────
+  BTN
+──────────────────────────────────*/
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:14px;font-weight:700;letter-spacing:.02em;
+  padding:12px 24px;border-radius:100px;border:none;
+  transition:all .2s;cursor:pointer;
+}
+.btn-primary{
+  background:var(--blue);color:#fff;
+  box-shadow:0 0 20px var(--blue-gw);
+}
+.btn-primary:hover{background:var(--blue-l);transform:translateY(-2px);box-shadow:0 4px 24px var(--blue-gw)}
+.btn-ghost{
+  background:var(--surf2);color:var(--txt);
+  border:1px solid var(--bdr2);
+}
+.btn-ghost:hover{background:var(--surf3);border-color:var(--bdr2)}
+
+/*──────────────────────────────────
+  GOAL CIRCLE
+──────────────────────────────────*/
+.goal-wrap{position:relative;width:100px;height:100px}
+.goal-wrap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.gc-bg{fill:none;stroke:rgba(255,255,255,0.07);stroke-width:6}
+.gc-fill{fill:none;stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1),stroke .4s}
+.goal-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.goal-pct{font-size:20px;font-weight:800;color:#fff;line-height:1}
+.goal-lbl{font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-top:2px}
+
+/* Status badge */
+.sts{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:100px}
+.sts-a{background:var(--green-gs);color:var(--green);border:1px solid rgba(16,185,129,.25)}
+.sts-o{background:var(--amber-gs);color:var(--amber);border:1px solid rgba(245,158,11,.25)}
+.sts-b{background:var(--red-gs);  color:var(--red);  border:1px solid rgba(239,68,68,.25)}
+
+/*──────────────────────────────────
+  GRID HELPERS
+──────────────────────────────────*/
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:640px){.g2,.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.g2{grid-template-columns:1fr}.g3,.g4{grid-template-columns:1fr 1fr}}
+
+/* divider */
+.div{height:1px;background:linear-gradient(90deg,transparent,var(--bdr),transparent);margin:20px 0}
+
+/*──────────────────────────────────
+  ANIMATIONS
+──────────────────────────────────*/
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.04)}100%{transform:scale(1)}}
+
+.anim-pop{animation:pop .25s ease}
+
+.fade-in{animation:fadeUp .5s ease both}
+.d1{animation-delay:.05s}.d2{animation-delay:.1s}.d3{animation-delay:.17s}
+.d4{animation-delay:.24s}.d5{animation-delay:.31s}.d6{animation-delay:.38s}
+
+/*──────────────────────────────────
+  ══ PAGE: HOME ══
+──────────────────────────────────*/
+#page-home{background:var(--bg);overflow-x:hidden}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;padding:80px 24px 60px;
+  position:relative;overflow:hidden;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--blue-ll);background:rgba(26,20,255,.12);
+  border:1px solid rgba(26,20,255,.25);padding:6px 16px;border-radius:100px;
+  margin-bottom:28px;animation:fadeUp .6s ease both .1s;
+}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--blue-l);animation:pulse-ring 1.5s ease infinite}
+.hero h1{
+  font-size:clamp(36px,7vw,72px);font-weight:900;letter-spacing:-.04em;
+  line-height:1.05;max-width:780px;
+  animation:fadeUp .6s ease both .2s;
+}
+.hero h1 em{
+  font-style:italic;
+  background:linear-gradient(135deg,var(--blue-l) 0%,#A78BFA 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  display:inline-block;
+  padding-right:12px;
+  margin-right:-12px;
+}
+.hero-sub{
+  font-size:clamp(15px,2vw,18px);color:var(--txt2);
+  max-width:520px;line-height:1.65;margin-top:20px;
+  animation:fadeUp .6s ease both .3s;
+}
+.hero-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:36px;animation:fadeUp .6s ease both .4s}
+.hero-stats{
+  display:flex;align-items:center;gap:32px;flex-wrap:wrap;justify-content:center;
+  margin-top:52px;animation:fadeUp .6s ease both .5s;
+}
+.hero-stat .hs-val{font-size:32px;font-weight:800;color:#fff;letter-spacing:-.03em}
+.hero-stat .hs-lbl{font-size:11px;color:var(--txt2);margin-top:2px}
+
+/* Floating card decorations in hero */
+.hero-float-cards{
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+}
+.hfc{
+  position:absolute;background:var(--surf2);
+  border:1px solid var(--bdr2);border-radius:16px;
+  padding:14px 18px;backdrop-filter:blur(12px);
+  font-size:12px;font-weight:600;color:var(--txt);
+  animation:float linear infinite;
+  white-space:nowrap;
+}
+.hfc1{top:18%;left:3%;animation-duration:5.5s;animation-delay:0s;opacity:.7}
+.hfc2{top:22%;right:4%;animation-duration:6s;animation-delay:-2s;opacity:.65}
+.hfc3{bottom:24%;left:5%;animation-duration:7s;animation-delay:-1s;opacity:.6}
+.hfc4{bottom:22%;right:5%;animation-duration:5s;animation-delay:-3s;opacity:.55}
+.hfc-lbl{font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin-bottom:5px}
+.hfc-val{font-size:20px;font-weight:800;color:var(--blue-l)}
+
+/* BENTO FEATURES */
+.bento{
+  display:grid;
+  grid-template-columns:1.3fr 1fr;
+  grid-template-rows:auto auto;
+  gap:14px;
+  margin-bottom:14px;
+}
+@media(max-width:640px){.bento{grid-template-columns:1fr}}
+.bento-card{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r-lg);padding:28px;
+  transition:border-color .25s,transform .25s;
+  position:relative;overflow:hidden;
+}
+.bento-card:hover{border-color:var(--bdr2);transform:translateY(-2px)}
+.bento-card.tall{grid-row:span 2}
+.bento-icon{
+  width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:16px;
+}
+.bi-blue{background:rgba(26,20,255,.15);border:1px solid rgba(26,20,255,.2)}
+.bi-cyan{background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.18)}
+.bi-purp{background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.18)}
+.bi-em  {background:rgba(16,185,129,.10);border:1px solid rgba(16,185,129,.16)}
+.bento-h{font-size:18px;font-weight:700;margin-bottom:8px}
+.bento-p{font-size:13px;color:var(--txt2);line-height:1.6}
+.bento-glow{
+  position:absolute;width:200px;height:200px;
+  border-radius:50%;filter:blur(60px);pointer-events:none;
+}
+
+/* HOW IT WORKS */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:32px 0}
+@media(max-width:640px){.how-grid{grid-template-columns:1fr}}
+.how-card{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:24px;text-align:center;
+  transition:all .25s;
+}
+.how-card:hover{border-color:var(--bdr2);transform:translateY(-3px)}
+.how-num{
+  font-size:11px;font-weight:700;letter-spacing:.1em;
+  width:32px;height:32px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(26,20,255,.15);color:var(--blue-ll);
+  margin:0 auto 14px;border:1px solid rgba(26,20,255,.2);
+}
+.how-h{font-size:15px;font-weight:700;margin-bottom:8px}
+.how-p{font-size:12px;color:var(--txt2);line-height:1.6}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:2px;margin:24px 0}
+.faq-item{border:1px solid var(--bdr);border-radius:14px;overflow:hidden;transition:border-color .2s}
+.faq-item.open{border-color:rgba(26,20,255,.35)}
+.faq-q{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px;cursor:pointer;
+  font-weight:600;font-size:14px;
+  background:var(--surf);transition:background .2s;
+}
+.faq-q:hover{background:var(--surf2)}
+.faq-chevron{font-size:16px;color:var(--txt2);transition:transform .3s}
+.faq-item.open .faq-chevron{transform:rotate(180deg)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  font-size:13px;color:var(--txt2);line-height:1.7;
+  background:rgba(26,20,255,.04);
+  transition:max-height .35s cubic-bezier(.4,0,.2,1),padding .35s;
+  padding:0 20px;
+}
+.faq-item.open .faq-a{max-height:200px;padding:14px 20px}
+
+/* FOOTER */
+.home-footer{
+  border-top:1px solid var(--bdr);
+  padding:32px 0 24px;text-align:center;
+  font-size:12px;color:var(--txt3);
+}
+.home-footer .logo-ft{font-size:20px;font-weight:900;color:var(--blue-l);letter-spacing:-.03em;margin-bottom:8px}
+.footer-links{display:flex;justify-content:center;gap:24px;margin:14px 0;font-size:12px;color:var(--txt2)}
+
+/* SCROLL OBSERVER anim */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/*──────────────────────────────────
+  ══ PAGE: SITUAÇÃO ATUAL ══
+──────────────────────────────────*/
+.atual-top{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  gap:20px;flex-wrap:wrap;
+  padding:22px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(14,165,233,.07) 0%,rgba(14,165,233,.02) 100%);
+  border:1px solid rgba(14,165,233,.15);border-radius:var(--r-lg);
+}
+.fat-display .aft-lbl{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(14,165,233,.7);margin-bottom:8px}
+.fat-display .aft-val{font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.fat-display .aft-sub{font-size:12px;color:var(--txt2);margin-top:8px;line-height:1.5}
+.goal-col{display:flex;flex-direction:column;align-items:center;gap:10px;flex-shrink:0}
+.meta-fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:600px){.meta-fields{grid-template-columns:1fr 1fr}}
+.atual-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media(max-width:640px){.atual-fields{grid-template-columns:1fr 1fr}}
+
+/* KPI derived row */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+@media(max-width:600px){.kpi-strip{grid-template-columns:1fr 1fr}}
+
+/*──────────────────────────────────
+  ══ PAGE: SIMULADOR ══
+──────────────────────────────────*/
+.sim-hero{
+  padding:24px;margin-bottom:12px;
+  background:linear-gradient(135deg,rgba(26,20,255,.10) 0%,rgba(74,68,255,.04) 100%);
+  border:1px solid rgba(26,20,255,.2);border-radius:var(--r-lg);
+}
+.sim-params{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:500px){.sim-params{grid-template-columns:1fr}}
+.sim-param-card{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:20px;
+  transition:border-color .2s;
+  position:relative;
+}
+.sim-param-card:focus-within{border-color:rgba(74,68,255,.4)}
+.spc-num{position:absolute;top:12px;right:14px;font-size:10px;font-weight:700;color:var(--txt3)}
+.spc-lbl{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2);margin-bottom:14px}
+.spc-dot{width:5px;height:5px;border-radius:50%;background:var(--blue-l);box-shadow:0 0 5px var(--blue-l);flex-shrink:0}
+.sim-indicator{margin-top:10px}
+.ind-bar-wrap{height:4px;background:var(--bdr);border-radius:2px;overflow:hidden;margin-top:8px}
+.ind-bar{height:100%;border-radius:2px;transition:width .5s ease,background .4s}
+
+/* results 6-grid */
+.sim-results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+@media(max-width:580px){.sim-results{grid-template-columns:1fr 1fr}}
+
+.fat-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:22px 24px;
+  background:linear-gradient(135deg,rgba(26,20,255,.16) 0%,rgba(74,68,255,.06) 100%);
+  border:1px solid rgba(26,20,255,.3);border-radius:var(--r-lg);
+  margin-bottom:12px;
+}
+.fh-left .fh-lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-ll);margin-bottom:6px}
+.fh-left .fh-val{font-size:42px;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1}
+.fh-roi .roi-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:4px;text-align:right}
+.fh-roi .roi-val{font-size:32px;font-weight:800;line-height:1}
+.roi-pos{color:var(--green)}.roi-neg{color:var(--red)}.roi-md{color:var(--amber)}
+
+/*──────────────────────────────────
+  ══ PAGE: CENÁRIOS ══
+──────────────────────────────────*/
+.cen-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:580px){.cen-grid{grid-template-columns:1fr}}
+
+.cen-card{
+  border-radius:var(--r-lg);padding:22px;
+  border:1px solid transparent;
+  transition:transform .25s,border-color .25s;
+  cursor:pointer;
+}
+.cen-card:hover{transform:translateY(-3px)}
+.cen-card.pess{background:linear-gradient(135deg,rgba(239,68,68,.07) 0%,rgba(239,68,68,.02) 100%);border-color:rgba(239,68,68,.18)}
+.cen-card.mod {background:linear-gradient(135deg,rgba(245,158,11,.07) 0%,rgba(245,158,11,.02) 100%);border-color:rgba(245,158,11,.18)}
+.cen-card.base{background:linear-gradient(135deg,rgba(26,20,255,.10) 0%,rgba(26,20,255,.03) 100%);border-color:rgba(26,20,255,.22)}
+.cen-card.opt {background:linear-gradient(135deg,rgba(16,185,129,.07) 0%,rgba(16,185,129,.02) 100%);border-color:rgba(16,185,129,.18)}
+
+.cen-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:100px;margin-bottom:14px}
+.cen-card.pess .cen-badge{background:rgba(239,68,68,.15);color:var(--red)}
+.cen-card.mod  .cen-badge{background:rgba(245,158,11,.15);color:var(--amber)}
+.cen-card.base .cen-badge{background:rgba(26,20,255,.18);color:var(--blue-ll)}
+.cen-card.opt  .cen-badge{background:rgba(16,185,129,.15);color:var(--green)}
+
+.cen-fat{font-size:28px;font-weight:800;margin-bottom:4px}
+.cen-card.pess .cen-fat{color:var(--red)}
+.cen-card.mod  .cen-fat{color:var(--amber)}
+.cen-card.opt  .cen-fat{color:var(--green)}
+.cen-card.base .cen-fat{color:var(--blue-ll)}
+
+.cen-meta{font-size:11px;color:var(--txt3);margin-bottom:14px}
+.cen-divider{height:1px;background:rgba(255,255,255,0.06);margin:12px 0}
+.cen-pilar-lbl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);margin-bottom:8px}
+.cen-kpis{display:flex;flex-direction:column;gap:6px}
+.cen-kpi-row{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.cen-kpi-k{color:var(--txt2)}
+.cen-kpi-v{font-weight:700;color:var(--txt)}
+.gg-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10px;font-weight:700;padding:4px 10px;border-radius:100px;
+  background:rgba(255,255,255,.06);border:1px solid var(--bdr2);
+  color:var(--txt2);margin-top:10px;
+}
+.cen-card.pess .gg-chip{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.18);color:var(--red)}
+.cen-card.mod  .gg-chip{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.18);color:var(--amber)}
+.cen-card.base .gg-chip{background:rgba(26,20,255,.10);border-color:rgba(26,20,255,.22);color:var(--blue-ll)}
+.cen-card.opt  .gg-chip{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.18);color:var(--green)}
+.gg-insight{font-size:11px;color:var(--txt3);margin-top:7px;line-height:1.5}
+
+/* COMPARATIVO */
+.comp-table{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r);overflow:hidden;
+}
+.ct-head{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;
+  background:rgba(255,255,255,.04);
+  border-bottom:1px solid var(--bdr);
+  padding:12px 16px;
+  font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);
+  gap:4px;
+}
+.ct-row{
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;
+  padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.04);
+  font-size:13px;align-items:center;gap:4px;
+  transition:background .15s;
+}
+.ct-row:hover{background:rgba(255,255,255,.03)}
+.ct-row:last-child{border-bottom:none}
+.ct-metric{font-weight:600;color:var(--txt)}
+.ct-val{font-weight:700;color:var(--txt2);text-align:right}
+.ct-best{color:var(--green)}
+.ct-worst{color:var(--red)}
+@media(max-width:580px){.ct-head,.ct-row{font-size:11px}.comp-table{overflow-x:auto}}
+
+/*──────────────────────────────────
+  ══ PAGE: SEMESTRAL ══
+──────────────────────────────────*/
+.sem-params{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:580px){.sem-params{grid-template-columns:1fr 1fr}}
+
+.sem-chart-wrap{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:var(--r);padding:24px;margin-bottom:12px;
+}
+.sc-chart-title{font-size:13px;font-weight:700;margin-bottom:20px;color:var(--txt)}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bar-fill{
+  width:100%;border-radius:6px 6px 0 0;
+  background:linear-gradient(180deg,var(--blue-l) 0%,rgba(26,20,255,.5) 100%);
+  transition:height .8s cubic-bezier(.4,0,.2,1);
+  min-height:4px;position:relative;
+  cursor:pointer;
+}
+.bar-fill:hover::after{
+  content:attr(data-tip);
+  position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:rgba(10,10,30,.95);border:1px solid var(--bdr2);
+  color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;
+  white-space:nowrap;z-index:10;pointer-events:none;
+}
+.bar-lbl{font-size:10px;color:var(--txt3);font-weight:600}
+.sem-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:500px){.sem-summary{grid-template-columns:1fr}}
+.sem-table{
+  background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;
+}
+.st-head{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;
+  background:rgba(255,255,255,.04);border-bottom:1px solid var(--bdr);
+  padding:11px 16px;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);
+}
+.st-row{
+  display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;
+  padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);
+  font-size:13px;font-weight:600;color:var(--txt2);
+}
+.st-row:last-child{border-bottom:none}
+.st-row:hover{background:rgba(255,255,255,.03)}
+
+/*──────────────────────────────────
+  ══ MODAL: SAVE / SNAPSHOTS ══
+──────────────────────────────────*/
+.modal-overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:#0C0C22;border:1px solid var(--bdr2);
+  border-radius:var(--r-lg);padding:28px;
+  width:100%;max-width:480px;
+  box-shadow:0 24px 64px rgba(0,0,0,.5);
+}
+.modal-title{font-size:18px;font-weight:800;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;color:var(--txt2);font-size:20px;cursor:pointer;padding:4px}
+.snap-list{display:flex;flex-direction:column;gap:8px;margin:16px 0;max-height:260px;overflow-y:auto}
+.snap-item{
+  background:var(--surf2);border:1px solid var(--bdr);
+  border-radius:12px;padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;
+}
+.snap-item .si-name{font-weight:700;color:var(--txt)}
+.snap-item .si-meta{font-size:10px;color:var(--txt3);margin-top:2px}
+.snap-item .si-actions{display:flex;gap:8px}
+.snap-btn{
+  font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;border:none;cursor:pointer;
+}
+.sb-load{background:rgba(26,20,255,.2);color:var(--blue-ll)}
+.sb-del {background:rgba(239,68,68,.15);color:var(--red)}
+.snap-input{
+  background:var(--surf2);border:1px solid var(--bdr2);border-radius:10px;
+  padding:10px 14px;width:100%;color:var(--txt);font-family:'Figtree',sans-serif;
+  font-size:14px;outline:none;margin-bottom:12px;
+}
+.snap-input:focus{border-color:var(--blue-l)}
+.no-snaps{font-size:13px;color:var(--txt3);text-align:center;padding:24px}
+
+/* toast */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:#1A14FF;color:#fff;font-size:13px;font-weight:700;
+  padding:10px 24px;border-radius:100px;z-index:300;
+  opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;
+  box-shadow:0 4px 20px var(--blue-gw);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND ORBS -->
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ════ NAVIGATION ════ -->
+<nav id="nav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="upfy-logo"><span style="font-family:'Figtree',sans-serif;font-size:26px;font-weight:900;letter-spacing:-0.05em;color:#ffffff;">upfy</span></div>
+  </div>
+  <div class="nav-links">
+    <div class="nav-link active" onclick="showPage('home')" data-page="home">Início</div>
+    <div class="nav-link" onclick="showPage('atual')" data-page="atual">Situação Atual</div>
+    <div class="nav-link" onclick="showPage('sim')" data-page="sim">Simulador</div>
+    <div class="nav-link" onclick="showPage('cen')" data-page="cen">Cenários</div>
+    <div class="nav-link" onclick="showPage('sem')" data-page="sem">Projeção Semestral</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn-save-nav" onclick="openSave()">💾 Salvar</button>
+    <div class="nav-burger" onclick="toggleMobileMenu()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ════ HOME ════ -->
+<div id="page-home" class="page active">
+  <!-- Floating cards decoration -->
+  <div class="hero-float-cards">
+    <div class="hfc hfc1">
+      <div class="hfc-lbl">ROAS</div>
+      <div class="hfc-val">5.2×</div>
+    </div>
+    <div class="hfc hfc2">
+      <div class="hfc-lbl">Faturamento</div>
+      <div class="hfc-val">R$ 48.500</div>
+    </div>
+    <div class="hfc hfc3">
+      <div class="hfc-lbl">Taxa de Conv.</div>
+      <div class="hfc-val">6.4%</div>
+    </div>
+    <div class="hfc hfc4">
+      <div class="hfc-lbl">ROI</div>
+      <div class="hfc-val">+312%</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-tag"><div class="hero-dot"></div>UPFY</div>
+    <h1>Projete o seu <em>faturamento!</em></h1>
+    <p class="hero-sub">Triangule Custo por Sessão, Ticket Médio, Investimento e Taxa de Conversão para decisões de negócio com precisão cirúrgica.</p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" onclick="showPage('sim')">⚡ Abrir Simulador</button>
+      <button class="btn btn-ghost" onclick="showPage('atual')">📊 Ver Dashboard</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hs-val">4</div><div class="hs-lbl">Parâmetros Triangulados</div></div>
+      <div class="hero-stat"><div class="hs-val">4</div><div class="hs-lbl">Cenários de Análise</div></div>
+      <div class="hero-stat"><div class="hs-val">6</div><div class="hs-lbl">Meses de Projeção</div></div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- FEATURES BENTO -->
+    <div class="sec-band reveal">
+      <div class="sec-eyebrow ey-blue">Recursos</div>
+      <h2 class="sec-h1">Tudo que você precisa<br>em um lugar</h2>
+    </div>
+
+    <div class="bento reveal">
+      <div class="bento-card tall" style="background:linear-gradient(135deg,rgba(26,20,255,.10) 0%,rgba(26,20,255,.03) 100%);border-color:rgba(26,20,255,.18)">
+        <div class="bento-glow" style="background:radial-gradient(circle,rgba(26,20,255,.25) 0%,transparent 70%);top:-50px;left:-50px"></div>
+        <div class="bento-icon bi-blue">📈</div>
+        <div class="bento-h">Simulador em Tempo Real</div>
+        <div class="bento-p">Ajuste os 4 parâmetros fundamentais e veja o faturamento, ROAS, ROI e custo por aquisição calculados instantaneamente. Cada métrica vem com indicador de qualidade.</div>
+        <div style="margin-top:24px;display:flex;flex-direction:column;gap:8px">
+          <div style="background:rgba(26,20,255,.12);border:1px solid rgba(26,20,255,.2);border-radius:10px;padding:12px 14px;font-size:12px;font-weight:600;color:var(--blue-ll)">💡 Custo por Sessão → impacto direto no volume de leads</div>
+          <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.15);border-radius:10px;padding:12px 14px;font-size:12px;font-weight:600;color:var(--green)">✓ Ticket Médio → alavanca de faturamento</div>
+          <div style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.15);border-radius:10px;padding:12px 14px;font-size:12px;font-weight:600;color:var(--amber)">⚡ Taxa de Conversão → eficiência do funil</div>
+        </div>
+      </div>
+      <div class="bento-card" style="background:linear-gradient(135deg,rgba(14,165,233,.07) 0%,rgba(14,165,233,.02) 100%);border-color:rgba(14,165,233,.15)">
+        <div class="bento-icon bi-cyan">🎯</div>
+        <div class="bento-h">Dashboard de Performance</div>
+        <div class="bento-p">Acompanhe o faturamento atual vs. meta com círculo de progresso animado e indicador de atraso/adiantamento.</div>
+      </div>
+      <div class="bento-card" style="background:linear-gradient(135deg,rgba(124,58,237,.07) 0%,rgba(124,58,237,.02) 100%);border-color:rgba(124,58,237,.15)">
+        <div class="bento-icon bi-purp">🔬</div>
+        <div class="bento-h">Análise de Gargalos</div>
+        <div class="bento-p">Identificação automática de qual parâmetro limita mais o resultado em cada cenário de performance.</div>
+      </div>
+    </div>
+
+    <div class="g2 reveal" style="margin-bottom:14px">
+      <div class="bento-card" style="background:linear-gradient(135deg,rgba(16,185,129,.06) 0%,rgba(16,185,129,.01) 100%);border-color:rgba(16,185,129,.14)">
+        <div class="bento-icon bi-em">📅</div>
+        <div class="bento-h">Projeção Semestral</div>
+        <div class="bento-p">Visualize 6 meses de crescimento com gráfico de barras interativo e taxa de crescimento mensal configurável.</div>
+      </div>
+      <div class="bento-card">
+        <div class="bento-icon" style="background:rgba(255,255,255,.07);border:1px solid var(--bdr2)">💾</div>
+        <div class="bento-h">Salvar Snapshots</div>
+        <div class="bento-p">Salve diferentes configurações e cenários com nome personalizado para comparação futura.</div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="sec-band reveal" style="margin-top:32px">
+      <div class="sec-eyebrow ey-blue">Como funciona</div>
+      <h2 class="sec-h1">Três etapas para clareza total</h2>
+    </div>
+    <div class="how-grid reveal">
+      <div class="how-card">
+        <div class="how-num">01</div>
+        <div class="how-h">Configure a Situação Atual</div>
+        <div class="how-p">Insira o faturamento do período, meta mensal e todos os KPIs atuais. O painel calcula automaticamente se está adiantado ou em atraso na meta.</div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">02</div>
+        <div class="how-h">Simule Cenários</div>
+        <div class="how-p">Ajuste os 4 parâmetros no simulador e veja o impacto em tempo real. O sistema identifica o principal gargalo de cada cenário.</div>
+      </div>
+      <div class="how-card">
+        <div class="how-num">03</div>
+        <div class="how-h">Tome Decisões</div>
+        <div class="how-p">Use a Análise de Cenários e a Projeção Semestral para embasar suas decisões de investimento e crescimento com dados precisos.</div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="sec-band reveal" style="margin-top:32px">
+      <div class="sec-eyebrow ey-blue">FAQ</div>
+      <h2 class="sec-h1">Perguntas frequentes</h2>
+    </div>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>O que é o Custo por Sessão (CPS)?</span><span class="faq-chevron">▾</span></div>
+        <div class="faq-a">Custo por Sessão é quanto você paga por cada visita ao site ou landing page através de anúncios pagos. É calculado dividindo o investimento total pelo número de sessões geradas. Quanto menor o CPS, mais eficiente seu investimento em tráfego.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Como interpretar o ROAS?</span><span class="faq-chevron">▾</span></div>
+        <div class="faq-a">ROAS (Return on Ad Spend) mostra quanto você fatura para cada R$ investido em anúncios. Um ROAS de 3× significa R$3 de receita para cada R$1 investido. Geralmente, ROAS acima de 4× é considerado excelente.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>O que significa a análise de Gargalo?</span><span class="faq-chevron">▾</span></div>
+        <div class="faq-a">O gargalo é o parâmetro que, se melhorado em 10%, geraria o maior impacto no faturamento. O sistema testa todos os 4 parâmetros e identifica qual deles representa a maior oportunidade de crescimento no cenário atual.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Como salvar minha projeção?</span><span class="faq-chevron">▾</span></div>
+        <div class="faq-a">Clique em "Salvar" no menu superior ou no botão de salvar dentro do simulador. Dê um nome ao snapshot e ele ficará salvo na sessão atual. Você pode criar múltiplos snapshots para comparar diferentes estratégias.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)"><span>Como integrar no Notion?</span><span class="faq-chevron">▾</span></div>
+        <div class="faq-a">Hospede o arquivo HTML em plataformas como GitHub Pages, Vercel ou Tiiny.host para obter uma URL pública. No Notion, use o comando /embed e cole a URL. O app ficará totalmente interativo dentro da sua página Notion.</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="home-footer reveal">
+      <div class="logo-ft"><span style="font-family:'Figtree',sans-serif;font-size:34px;font-weight:900;letter-spacing:-0.05em;color:#ffffff;display:inline-block;margin-bottom:8px">upfy</span></div>
+      <div style="color:var(--txt2);font-size:13px">Gestão de Performance para Agências e Empreendedores</div>
+      <div class="footer-links">
+        <span onclick="showPage('sim')" style="cursor:pointer">Simulador</span>
+        <span onclick="showPage('atual')" style="cursor:pointer">Dashboard</span>
+        <span onclick="showPage('cen')" style="cursor:pointer">Cenários</span>
+        <span onclick="showPage('sem')" style="cursor:pointer">Projeção Semestral</span>
+      </div>
+      <div>© 2025 Upfy · Todos os dados são processados localmente</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ SITUAÇÃO ATUAL ════ -->
+<div id="page-atual" class="page">
+  <div class="container">
+    <div class="sec-band fade-in d1">
+      <div class="sec-eyebrow ey-cyan">📊 Dashboard</div>
+      <h1 class="sec-h1">Situação Atual</h1>
+      <p class="sec-sub">Acompanhe o desempenho real vs. meta, ajustando os dados do período em curso.</p>
+    </div>
+
+    <!-- META FIELDS -->
+    <div class="meta-fields fade-in d2">
+      <div class="field">
+        <div class="field-label">Meta do Mês</div>
+        <div class="field-wrap has-pre">
+          <span class="field-pre">R$</span>
+          <input type="number" id="a_meta" value="100000" min="0" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Dia Atual</div>
+        <div class="field-wrap">
+          <input type="number" id="a_dia" value="10" min="1" max="31" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Dias no Mês</div>
+        <div class="field-wrap">
+          <input type="number" id="a_dias" value="30" min="28" max="31" oninput="updateAtual()">
+        </div>
+      </div>
+    </div>
+
+    <!-- FAT ATUAL + CIRCLE -->
+    <div class="atual-top glass fade-in d3">
+      <div class="fat-display">
+        <div class="aft-lbl">Faturamento Atual</div>
+        <div class="aft-val" id="a_fat_display">R$ 0</div>
+        <div class="aft-sub" id="a_fat_sub">—</div>
+        <div style="margin-top:14px" id="a_status_wrap">
+          <span class="sts sts-o" id="a_sts">→ No prazo</span>
+        </div>
+      </div>
+      <div class="goal-col">
+        <div class="goal-wrap">
+          <svg viewBox="0 0 100 100">
+            <circle class="gc-bg" cx="50" cy="50" r="42"/>
+            <circle class="gc-fill" id="a_arc" cx="50" cy="50" r="42" stroke-dasharray="263.8" stroke-dashoffset="263.8" stroke="#0EA5E9"/>
+          </svg>
+          <div class="goal-inner">
+            <div class="goal-pct" id="a_pct">0%</div>
+            <div class="goal-lbl">da meta</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--txt3);text-align:center" id="a_circle_sub">—</div>
+      </div>
+    </div>
+
+    <!-- INPUTS ATUAIS -->
+    <div class="atual-fields fade-in d4">
+      <div class="field">
+        <div class="field-label">Faturado (R$)</div>
+        <div class="field-wrap has-pre"><span class="field-pre">R$</span>
+          <input type="number" id="a_fat" value="40000" min="0" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Investimento (R$)</div>
+        <div class="field-wrap has-pre"><span class="field-pre">R$</span>
+          <input type="number" id="a_inv" value="3000" min="0" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Ticket Médio (R$)</div>
+        <div class="field-wrap has-pre"><span class="field-pre">R$</span>
+          <input type="number" id="a_ticket" value="500" min="0" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Taxa de Conversão</div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="a_conv" value="5" min="0" max="100" step="0.1" oninput="updateAtual()">
+          <span class="field-suf">%</span>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Vendas</div>
+        <div class="field-wrap">
+          <input type="number" id="a_leads" value="80" min="0" oninput="updateAtual()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label" style="display:flex;align-items:center;gap:6px">Sessões Geradas <span style="font-size:9px;background:rgba(74,68,255,.2);color:#7B78FF;padding:2px 6px;border-radius:100px">AUTO</span></div>
+        <div class="field-wrap">
+          <input type="number" id="a_sess" readonly tabindex="-1" style="opacity:0.6;cursor:default">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label" style="display:flex;align-items:center;gap:6px">CPS Calculado <span style="font-size:9px;background:rgba(74,68,255,.2);color:#7B78FF;padding:2px 6px;border-radius:100px">AUTO</span></div>
+        <div class="field-wrap has-pre"><span class="field-pre">R$</span>
+          <input type="number" id="a_cps" readonly tabindex="-1" style="opacity:0.6;cursor:default">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label" style="display:flex;align-items:center;gap:6px">ROAS Calculado <span style="font-size:9px;background:rgba(74,68,255,.2);color:#7B78FF;padding:2px 6px;border-radius:100px">AUTO</span></div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="a_roas" readonly tabindex="-1" style="opacity:0.6;cursor:default">
+          <span class="field-suf">x</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI DERIVED -->
+    <div class="kpi-strip fade-in d5">
+      <div class="res-card rc-neut" id="ak_roas">
+        <div class="rc-lbl">📈 ROAS Calculado</div>
+        <div class="rc-val" id="ak_roas_v">—</div>
+        <div class="rc-sub">receita / investimento</div>
+      </div>
+      <div class="res-card rc-neut" id="ak_cpa">
+        <div class="rc-lbl">🎯 CPA Real</div>
+        <div class="rc-val" id="ak_cpa_v">—</div>
+        <div class="rc-sub">custo por aquisição</div>
+      </div>
+      <div class="res-card rc-neut" id="ak_lucro">
+        <div class="rc-lbl">💰 Lucro Bruto Atual</div>
+        <div class="rc-val" id="ak_lucro_v">—</div>
+        <div class="rc-sub">faturamento − investimento</div>
+      </div>
+      <div class="res-card rc-neut" id="ak_proj">
+        <div class="rc-lbl">📅 Projeção Mensal</div>
+        <div class="rc-val" id="ak_proj_v">—</div>
+        <div class="rc-sub">no ritmo atual (extrapolado)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ SIMULADOR ════ -->
+<div id="page-sim" class="page">
+  <div class="container">
+    <div class="sec-band fade-in d1">
+      <div class="sec-eyebrow ey-blue">⚡ Simulador</div>
+      <h1 class="sec-h1">Simulador de Projeção</h1>
+      <p class="sec-sub">Ajuste os 4 parâmetros fundamentais. Cada métrica é avaliada com indicador de qualidade em tempo real.</p>
+    </div>
+
+    <!-- 4 PARAMS -->
+    <div class="sim-params fade-in d2">
+
+      <!-- CPS -->
+      <div class="sim-param-card">
+        <span class="spc-num">01</span>
+        <div class="spc-lbl"><span class="spc-dot"></span>Custo por Sessão</div>
+        <div class="field-wrap has-pre" style="margin-bottom:0">
+          <span class="field-pre">R$</span>
+          <input type="number" id="s_cps" value="2.50" min="0" max="10" step="0.10" oninput="calcSim()">
+        </div>
+        <div class="range-row">
+          <input type="range" id="s_cps_r" min="0" max="10" value="2.5" step="0.1" oninput="syncSim('s_cps','s_cps_r')">
+          <span class="range-val" id="s_cps_rv">R$ 2,50</span>
+        </div>
+        <div class="sim-indicator">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="q-badge" id="s_cps_q">—</div>
+            <span style="font-size:10px;color:var(--txt3)">0 → 10</span>
+          </div>
+          <div class="ind-bar-wrap"><div class="ind-bar" id="s_cps_bar" style="width:25%;background:var(--green)"></div></div>
+        </div>
+      </div>
+
+      <!-- TICKET -->
+      <div class="sim-param-card">
+        <span class="spc-num">02</span>
+        <div class="spc-lbl"><span class="spc-dot"></span>Ticket Médio</div>
+        <div class="field-wrap has-pre" style="margin-bottom:0">
+          <span class="field-pre">R$</span>
+          <input type="number" id="s_ticket" value="1500" min="0" max="10000" step="50" oninput="calcSim()">
+        </div>
+        <div class="range-row">
+          <input type="range" id="s_ticket_r" min="0" max="10000" value="1500" step="50" oninput="syncSim('s_ticket','s_ticket_r')">
+          <span class="range-val" id="s_ticket_rv">R$ 1.500</span>
+        </div>
+        <div class="sim-indicator">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="q-badge" id="s_ticket_q">—</div>
+            <span style="font-size:10px;color:var(--txt3)">0 → 10k</span>
+          </div>
+          <div class="ind-bar-wrap"><div class="ind-bar" id="s_ticket_bar" style="width:15%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+
+      <!-- INVEST -->
+      <div class="sim-param-card">
+        <span class="spc-num">03</span>
+        <div class="spc-lbl"><span class="spc-dot"></span>Investimento em Ads</div>
+        <div class="field-wrap has-pre" style="margin-bottom:0">
+          <span class="field-pre">R$</span>
+          <input type="number" id="s_inv" value="3000" min="0" step="100" oninput="calcSim()">
+        </div>
+        <div class="range-row">
+          <input type="range" id="s_inv_r" min="0" max="100000" value="3000" step="100" oninput="syncSim('s_inv','s_inv_r')">
+          <span class="range-val" id="s_inv_rv">R$ 3.000</span>
+        </div>
+        <div class="sim-indicator">
+          <div style="font-size:11px;color:var(--txt2);margin-top:6px">Alavanca de volume — maior invest. = mais sessões</div>
+        </div>
+      </div>
+
+      <!-- CONV -->
+      <div class="sim-param-card">
+        <span class="spc-num">04</span>
+        <div class="spc-lbl"><span class="spc-dot"></span>Taxa de Conversão</div>
+        <div class="field-wrap has-suf" style="margin-bottom:0">
+          <input type="number" id="s_conv" value="5" min="0" max="10" step="0.1" oninput="calcSim()">
+          <span class="field-suf">%</span>
+        </div>
+        <div class="range-row">
+          <input type="range" id="s_conv_r" min="0" max="10" value="5" step="0.1" oninput="syncSim('s_conv','s_conv_r','%')">
+          <span class="range-val" id="s_conv_rv">5,0%</span>
+        </div>
+        <div class="sim-indicator">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="q-badge" id="s_conv_q">—</div>
+            <span style="font-size:10px;color:var(--txt3)">0 → 10%</span>
+          </div>
+          <div class="ind-bar-wrap"><div class="ind-bar" id="s_conv_bar" style="width:50%;background:var(--blue-l)"></div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FATURAMENTO HERO -->
+    <div class="fat-hero fade-in d3">
+      <div class="fh-left">
+        <div class="fh-lbl">Faturamento Projetado</div>
+        <div class="fh-val" id="s_fat">—</div>
+      </div>
+      <div class="fh-roi">
+        <div class="roi-lbl">ROI</div>
+        <div class="roi-val roi-pos" id="s_roi">—</div>
+      </div>
+    </div>
+
+    <!-- RESULTS GRID -->
+    <div class="sim-results fade-in d4">
+      <div class="res-card rc-neut" id="sr_sess">
+        <div class="rc-lbl">👥 Sessões Geradas</div>
+        <div class="rc-val" id="sr_sess_v">—</div>
+        <div class="rc-sub">visitas pagas</div>
+      </div>
+      <div class="res-card rc-neut" id="sr_leads">
+        <div class="rc-lbl">🎯 Conversões</div>
+        <div class="rc-val" id="sr_leads_v">—</div>
+        <div class="rc-sub">clientes fechados</div>
+      </div>
+      <div class="res-card rc-neut" id="sr_roas">
+        <div class="rc-lbl">📈 ROAS</div>
+        <div class="rc-val" id="sr_roas_v">—</div>
+        <div class="rc-sub" id="sr_roas_sub">retorno por R$ investido</div>
+        <div class="q-badge" id="sr_roas_q"></div>
+      </div>
+      <div class="res-card rc-neut" id="sr_cpa">
+        <div class="rc-lbl">💸 Custo por Aquisição</div>
+        <div class="rc-val" id="sr_cpa_v">—</div>
+        <div class="rc-sub" id="sr_cpa_sub">por cliente fechado</div>
+        <div class="q-badge" id="sr_cpa_q"></div>
+      </div>
+      <div class="res-card rc-neut" id="sr_lucro">
+        <div class="rc-lbl">💰 Lucro Bruto</div>
+        <div class="rc-val" id="sr_lucro_v">—</div>
+        <div class="rc-sub">faturamento − investimento</div>
+      </div>
+      <div class="res-card rc-neut" id="sr_be">
+        <div class="rc-lbl">⚖️ Break-even</div>
+        <div class="rc-val" id="sr_be_v">—</div>
+        <div class="rc-sub">conversões p/ cobrir ads</div>
+      </div>
+    </div>
+
+    <!-- LEGENDA qualidade -->
+    <div class="glass fade-in d5" style="padding:16px 20px;margin-bottom:24px">
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:12px">Legenda de Qualidade</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <div class="q-badge q-ex">🟢 Excelente</div>
+        <div class="q-badge q-gd">🔵 Bom</div>
+        <div class="q-badge q-md">🟡 Mediano</div>
+        <div class="q-badge q-bd">🔴 Atenção</div>
+      </div>
+      <div style="font-size:12px;color:var(--txt3);margin-top:10px;line-height:1.6">
+        CPS: Excelente ≤ R$2 · Bom ≤ R$4 · Mediano ≤ R$7 · Atenção &gt; R$7 &nbsp;|&nbsp;
+        Ticket: Excelente ≥ R$3.000 · Bom ≥ R$1.000 · Mediano ≥ R$300 · Atenção &lt; R$300 &nbsp;|&nbsp;
+        Conversão: Excelente ≥ 6% · Boa ≥ 3% · Mediana ≥ 1% · Baixa &lt; 1%
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ CENÁRIOS ════ -->
+<div id="page-cen" class="page">
+  <div class="container">
+    <div class="sec-band fade-in d1">
+      <div class="sec-eyebrow ey-purp">🔬 Análise</div>
+      <h1 class="sec-h1">Análise de Cenários</h1>
+      <p class="sec-sub">Cruza os dados da Situação Atual com projeções de 4 cenários. Toque em um cenário para aplicá-lo no Simulador.</p>
+    </div>
+
+    <!-- 4 CARDS -->
+    <div class="cen-grid fade-in d2">
+      <div class="cen-card pess" onclick="applyCenario(0.5)">
+        <div class="cen-badge">⬇ Pessimista</div>
+        <div class="cen-fat" id="c_pess_fat">—</div>
+        <div class="cen-meta" id="c_pess_meta">conv. ×0,5 da atual</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">KPIs do Cenário</div>
+        <div class="cen-kpis" id="c_pess_kpis">—</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">Principal Gargalo</div>
+        <div class="gg-chip" id="c_pess_gg">⚠ —</div>
+        <div class="gg-insight" id="c_pess_ins">—</div>
+      </div>
+      <div class="cen-card mod" onclick="applyCenario(0.75)">
+        <div class="cen-badge">↔ Moderado</div>
+        <div class="cen-fat" id="c_mod_fat">—</div>
+        <div class="cen-meta" id="c_mod_meta">conv. ×0,75 da atual</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">KPIs do Cenário</div>
+        <div class="cen-kpis" id="c_mod_kpis">—</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">Principal Gargalo</div>
+        <div class="gg-chip" id="c_mod_gg">⚠ —</div>
+        <div class="gg-insight" id="c_mod_ins">—</div>
+      </div>
+      <div class="cen-card base" onclick="applyCenario(1)">
+        <div class="cen-badge">◉ Base (Atual)</div>
+        <div class="cen-fat" id="c_base_fat">—</div>
+        <div class="cen-meta" id="c_base_meta">configuração atual do simulador</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">KPIs do Cenário</div>
+        <div class="cen-kpis" id="c_base_kpis">—</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">Principal Gargalo</div>
+        <div class="gg-chip" id="c_base_gg">⚠ —</div>
+        <div class="gg-insight" id="c_base_ins">—</div>
+      </div>
+      <div class="cen-card opt" onclick="applyCenario(1.5)">
+        <div class="cen-badge">⬆ Otimista</div>
+        <div class="cen-fat" id="c_opt_fat">—</div>
+        <div class="cen-meta" id="c_opt_meta">conv. ×1,5 da atual</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">KPIs do Cenário</div>
+        <div class="cen-kpis" id="c_opt_kpis">—</div>
+        <div class="cen-divider"></div>
+        <div class="cen-pilar-lbl">Principal Gargalo</div>
+        <div class="gg-chip" id="c_opt_gg">💡 —</div>
+        <div class="gg-insight" id="c_opt_ins">—</div>
+      </div>
+    </div>
+
+    <!-- COMPARATIVO TABLE -->
+    <div class="fade-in d3" style="margin-bottom:12px">
+      <div style="font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px">Tabela Comparativa de Cenários</div>
+      <div class="comp-table">
+        <div class="ct-head">
+          <div>Métrica</div><div style="text-align:right">Pess.</div><div style="text-align:right">Mod.</div><div style="text-align:right">Base</div><div style="text-align:right">Otim.</div>
+        </div>
+        <div class="ct-row" id="ct_fat"><div class="ct-metric">💰 Faturamento</div><div class="ct-val" id="ct_pess_fat">—</div><div class="ct-val" id="ct_mod_fat">—</div><div class="ct-val" id="ct_base_fat">—</div><div class="ct-val ct-best" id="ct_opt_fat">—</div></div>
+        <div class="ct-row"><div class="ct-metric">📈 ROAS</div><div class="ct-val ct-worst" id="ct_pess_roas">—</div><div class="ct-val" id="ct_mod_roas">—</div><div class="ct-val" id="ct_base_roas">—</div><div class="ct-val ct-best" id="ct_opt_roas">—</div></div>
+        <div class="ct-row"><div class="ct-metric">🎯 Conversões</div><div class="ct-val ct-worst" id="ct_pess_leads">—</div><div class="ct-val" id="ct_mod_leads">—</div><div class="ct-val" id="ct_base_leads">—</div><div class="ct-val ct-best" id="ct_opt_leads">—</div></div>
+        <div class="ct-row"><div class="ct-metric">💸 CPA</div><div class="ct-val ct-worst" id="ct_pess_cpa">—</div><div class="ct-val" id="ct_mod_cpa">—</div><div class="ct-val" id="ct_base_cpa">—</div><div class="ct-val ct-best" id="ct_opt_cpa">—</div></div>
+        <div class="ct-row"><div class="ct-metric">💹 ROI</div><div class="ct-val ct-worst" id="ct_pess_roi">—</div><div class="ct-val" id="ct_mod_roi">—</div><div class="ct-val" id="ct_base_roi">—</div><div class="ct-val ct-best" id="ct_opt_roi">—</div></div>
+      </div>
+    </div>
+
+    <!-- CRUZAMENTO COM SITUAÇÃO ATUAL -->
+    <div class="glass fade-in d4" style="padding:20px;margin-bottom:24px">
+      <div style="font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px"><span style="color:var(--cyan)">📊</span>Cruzamento com Situação Atual</div>
+      <div class="g2" id="cross_data" style="gap:10px">
+        <div class="res-card rc-neut"><div class="rc-lbl">🔵 Situação Real vs. Base</div><div class="rc-val" id="cross_fat_diff">—</div><div class="rc-sub" id="cross_fat_sub">comparação de faturamento</div></div>
+        <div class="res-card rc-neut"><div class="rc-lbl">🎯 Conv. Real vs. Simulada</div><div class="rc-val" id="cross_conv_diff">—</div><div class="rc-sub" id="cross_conv_sub">eficiência do funil</div></div>
+        <div class="res-card rc-neut"><div class="rc-lbl">📈 ROAS Real vs. Simulado</div><div class="rc-val" id="cross_roas_diff">—</div><div class="rc-sub" id="cross_roas_sub">performance de anúncios</div></div>
+        <div class="res-card rc-neut"><div class="rc-lbl">💸 CPA Real vs. Simulado</div><div class="rc-val" id="cross_cpa_diff">—</div><div class="rc-sub" id="cross_cpa_sub">custo por cliente</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ SEMESTRAL ════ -->
+<div id="page-sem" class="page">
+  <div class="container">
+    <div class="sec-band fade-in d1">
+      <div class="sec-eyebrow ey-em">📅 Projeção</div>
+      <h1 class="sec-h1">Projeção Semestral</h1>
+      <p class="sec-sub">Visualize 6 meses de crescimento projetado com base nos parâmetros do simulador e taxa de crescimento mensal.</p>
+    </div>
+
+    <!-- Mês inicial + invest base -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px" class="fade-in d2">
+      <div class="field">
+        <div class="field-label">Mês Inicial</div>
+        <div class="field-wrap">
+          <select id="sem_mes" onchange="calcSem()" style="background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,.12);outline:none;width:100%;font-family:Figtree,sans-serif;font-size:20px;font-weight:700;color:#fff;padding-bottom:4px;cursor:pointer">
+            <option value="0">Janeiro</option><option value="1">Fevereiro</option><option value="2">Março</option>
+            <option value="3">Abril</option><option value="4">Maio</option><option value="5">Junho</option>
+            <option value="6">Julho</option><option value="7">Agosto</option><option value="8">Setembro</option>
+            <option value="9">Outubro</option><option value="10">Novembro</option><option value="11">Dezembro</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Invest. Mensal Base (R$)</div>
+        <div class="field-wrap has-pre"><span class="field-pre">R$</span>
+          <input type="number" id="sem_inv" value="3000" min="0" step="100" oninput="calcSem()">
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label">Crescimento Mensal</div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="sem_cresc" value="10" min="0" max="200" step="1" oninput="calcSem()">
+          <span class="field-suf">%</span>
+        </div>
+      </div>
+    </div>
+    <!-- 3 ROAS cenários -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px" class="fade-in d2">
+      <div class="field" style="background:rgba(239,68,68,.06);border-color:rgba(239,68,68,.2)">
+        <div class="field-label" style="color:rgba(239,68,68,.7)">ROAS Pessimista</div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="sem_roas_p" value="2" min="0.1" step="0.1" oninput="calcSem()" style="color:#EF4444">
+          <span class="field-suf" style="color:#EF4444">×</span>
+        </div>
+      </div>
+      <div class="field" style="background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2)">
+        <div class="field-label" style="color:rgba(245,158,11,.8)">ROAS Moderado</div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="sem_roas_m" value="4" min="0.1" step="0.1" oninput="calcSem()" style="color:#F59E0B">
+          <span class="field-suf" style="color:#F59E0B">×</span>
+        </div>
+      </div>
+      <div class="field" style="background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.2)">
+        <div class="field-label" style="color:rgba(16,185,129,.8)">ROAS Otimista</div>
+        <div class="field-wrap has-suf">
+          <input type="number" id="sem_roas_o" value="7" min="0.1" step="0.1" oninput="calcSem()" style="color:#10B981">
+          <span class="field-suf" style="color:#10B981">×</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sem-chart-wrap fade-in d3">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+        <div class="sc-chart-title" style="margin-bottom:0">Faturamento Mensal — 3 Cenários</div>
+        <div style="display:flex;gap:16px;font-size:11px;font-weight:700">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#EF4444;display:inline-block"></span>Pessimista</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#F59E0B;display:inline-block"></span>Moderado</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:#10B981;display:inline-block"></span>Otimista</span>
+        </div>
+      </div>
+      <div class="bar-chart" id="sem_bars" style="height:180px;gap:6px"></div>
+      <div style="display:flex;justify-content:space-around;margin-top:8px" id="sem_bar_labels"></div>
+    </div>
+
+    <div class="sem-summary fade-in d4" id="sem_summary">
+      <div class="res-card rc-neut"><div class="rc-lbl">📊 Faturamento Total</div><div class="rc-val" id="sem_total">—</div><div class="rc-sub">6 meses acumulado</div></div>
+      <div class="res-card rc-ex"><div class="rc-lbl">📈 Último Mês</div><div class="rc-val" id="sem_last">—</div><div class="rc-sub">mês 6 projetado</div></div>
+      <div class="res-card rc-gd"><div class="rc-lbl">⬆ Crescimento Total</div><div class="rc-val" id="sem_growth">—</div><div class="rc-sub">vs mês 1</div></div>
+    </div>
+
+    <div class="sem-table fade-in d5">
+      <div class="st-head" style="grid-template-columns:0.8fr 0.9fr 1fr 1fr 1fr">
+        <div>Mês</div><div>Invest.</div><div style="color:#EF4444">Fat. Pess.</div><div style="color:#F59E0B">Fat. Mod.</div><div style="color:#10B981">Fat. Otim.</div>
+      </div>
+      <div id="sem_table_body"></div>
+    </div>
+
+    <div style="height:32px"></div>
+  </div>
+</div>
+
+<!-- ════ MODAL SAVE ════ -->
+<div class="modal-overlay" id="save_modal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>💾 Salvar Snapshot</span>
+      <button class="modal-close" onclick="closeModal('save_modal')">✕</button>
+    </div>
+    <input class="snap-input" id="snap_name" placeholder="Nome do snapshot (ex: Cliente X – Abril)">
+    <button class="btn btn-primary" onclick="doSave()" style="width:100%;justify-content:center">Salvar Configuração Atual</button>
+    <div class="div"></div>
+    <div style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:12px">Snapshots Salvos</div>
+    <div class="snap-list" id="snap_list">
+      <div class="no-snaps">Nenhum snapshot salvo ainda</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/*──────────────────────────────────
+  STATE
+──────────────────────────────────*/
+let snapshots = [];
+
+/*──────────────────────────────────
+  ROUTER
+──────────────────────────────────*/
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const nl = document.querySelector(`.nav-link[data-page="${id}"]`);
+  if(nl) nl.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='cen') renderCenarios();
+  if(id==='sem') calcSem();
+}
+
+function toggleMobileMenu(){
+  const links = document.querySelector('.nav-links');
+  links.style.display = links.style.display==='flex'?'none':'flex';
+  links.style.flexDirection = 'column';
+  links.style.position = 'absolute';
+  links.style.top = '60px';
+  links.style.left = '0';
+  links.style.right = '0';
+  links.style.background = 'rgba(5,5,16,.98)';
+  links.style.padding = '12px';
+  links.style.borderBottom = '1px solid var(--bdr)';
+}
+
+/*──────────────────────────────────
+  FORMATTERS
+──────────────────────────────────*/
+const R=(v,d=0)=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const N=(v,d=1)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const gv=id=>parseFloat(document.getElementById(id)?.value)||0;
+
+function setTxt(id,val){
+  const el=document.getElementById(id); if(!el) return;
+  if(el.textContent!==val){el.textContent=val;el.classList.remove('anim-pop');void el.offsetWidth;el.classList.add('anim-pop')}
+}
+
+/*──────────────────────────────────
+  QUALITY SYSTEM
+──────────────────────────────────*/
+function cpsQuality(v){
+  if(v<=0.7) return{cls:'q-ex',label:'🟢 Excelente',bar:100,clr:'var(--green)'}
+  if(v<=1.3) return{cls:'q-gd',label:'🔵 Bom',      bar:55,clr:'var(--blue-l)'}
+  return    {cls:'q-bd',label:'🔴 Ruim',            bar:15,clr:'var(--red)'}
+}
+function ticketQuality(v){
+  if(v>280)  return{cls:'q-ex',label:'🟢 Excelente',bar:100,clr:'var(--green)'}
+  if(v>=180) return{cls:'q-gd',label:'🔵 Bom',      bar:55,clr:'var(--blue-l)'}
+  return    {cls:'q-bd',label:'🔴 Atenção',          bar:15,clr:'var(--red)'}
+}
+function convQuality(v){
+  if(v>=1.3) return{cls:'q-ex',label:'🟢 Excelente',bar:100,clr:'var(--green)'}
+  if(v>=0.9) return{cls:'q-md',label:'🟡 Mediana',  bar:50,clr:'var(--amber)'}
+  return    {cls:'q-bd',label:'🔴 Baixa',            bar:15,clr:'var(--red)'}
+}
+function roasQuality(v){
+  if(v>=5)  return{cls:'q-ex',label:'🟢 Excelente'}
+  if(v>=3)  return{cls:'q-gd',label:'🔵 Bom'}
+  if(v>=1.5)return{cls:'q-md',label:'🟡 Mediano'}
+  return    {cls:'q-bd',label:'🔴 Ruim'}
+}
+function roiQuality(v){
+  if(v>=100)return'roi-pos'
+  if(v>=0)  return'roi-md'
+  return    'roi-neg'
+}
+function cpaQuality(ticket,cpa){
+  const r=ticket>0?cpa/ticket:1;
+  if(r<=.2) return{cls:'q-ex',label:'🟢 Excelente'}
+  if(r<=.4) return{cls:'q-gd',label:'🔵 Bom'}
+  if(r<=.7) return{cls:'q-md',label:'🟡 Mediano'}
+  return    {cls:'q-bd',label:'🔴 Alto'}
+}
+function setQBadge(id,q){
+  const el=document.getElementById(id); if(!el) return;
+  el.className='q-badge '+q.cls; el.textContent=q.label;
+}
+function setRCard(id,cls){
+  const el=document.getElementById(id); if(!el) return;
+  el.className='res-card '+cls;
+}
+
+/*──────────────────────────────────
+  SITUAÇÃO ATUAL
+──────────────────────────────────*/
+function updateAtual(){
+  const meta=gv('a_meta'),dia=gv('a_dia'),dias=gv('a_dias');
+  const fat=gv('a_fat'),inv=gv('a_inv');
+  const ticket=gv('a_ticket'),conv=gv('a_conv'),leads=gv('a_leads');
+
+  // Auto-calculate: sessoes = vendas / (conv/100), cps = inv/sessoes, roas = fat/inv
+  const convRate=conv/100;
+  const sessCalc=convRate>0?leads/convRate:0;
+  const cpsCalc=sessCalc>0?inv/sessCalc:0;
+  const roasCalc=inv>0?fat/inv:0;
+
+  // Set auto fields
+  const sessEl=document.getElementById('a_sess');
+  if(sessEl) sessEl.value=sessCalc>0?Math.round(sessCalc):'';
+  const cpsEl=document.getElementById('a_cps');
+  if(cpsEl) cpsEl.value=cpsCalc>0?cpsCalc.toFixed(2):'';
+  const roasEl=document.getElementById('a_roas');
+  if(roasEl) roasEl.value=roasCalc>0?roasCalc.toFixed(2):'';
+
+  // FAT display
+  document.getElementById('a_fat_display').textContent=R(fat);
+
+  const pct=meta>0?fat/meta*100:0;
+  document.getElementById('a_pct').textContent=N(pct,0)+'%';
+
+  const expPct=dias>0?dia/dias*100:0;
+  const diff=pct-expPct;
+  const expFat=meta*expPct/100;
+
+  const circ=263.8;
+  const arc=document.getElementById('a_arc');
+  arc.style.strokeDashoffset=circ-Math.min(pct/100,1)*circ;
+  arc.style.stroke=diff>5?'var(--green)':diff<-5?'var(--red)':'var(--cyan)';
+
+  document.getElementById('a_circle_sub').textContent='Esperado: '+R(expFat)+' ('+N(expPct,0)+'%)';
+  document.getElementById('a_fat_sub').textContent='Dia '+dia+' de '+dias+' · Meta esperada hoje: '+R(expFat);
+
+  const sts=document.getElementById('a_sts');
+  if(diff>5){sts.textContent='↑ Adiantado';sts.className='sts sts-a'}
+  else if(diff<-5){sts.textContent='↓ Em atraso';sts.className='sts sts-b'}
+  else{sts.textContent='→ No prazo';sts.className='sts sts-o'}
+
+  const cpaCalc=leads>0?inv/leads:0;
+  const lucroCalc=fat-inv;
+  const projMes=dia>0?fat/dia*dias:0;
+
+  setRCard('ak_roas',roasCalc>=5?'res-card rc-ex':roasCalc>=3?'res-card rc-gd':roasCalc>=1.5?'res-card rc-md':'res-card rc-bd');
+  document.getElementById('ak_roas_v').textContent=N(roasCalc,1)+'x';
+
+  setRCard('ak_cpa',leads>0?'res-card rc-neut':'res-card rc-bd');
+  document.getElementById('ak_cpa_v').textContent=leads>0?R(cpaCalc):'infinito';
+
+  setRCard('ak_lucro',lucroCalc>=0?'res-card rc-ex':'res-card rc-bd');
+  document.getElementById('ak_lucro_v').textContent=R(lucroCalc);
+
+  setRCard('ak_proj',projMes>=meta?'res-card rc-ex':'res-card rc-md');
+  document.getElementById('ak_proj_v').textContent=R(projMes);
+}
+
+/*──────────────────────────────────
+  SIMULADOR
+──────────────────────────────────*/
+function syncSim(inputId,rangeId,suffix=''){
+  const v=parseFloat(document.getElementById(rangeId).value);
+  document.getElementById(inputId).value=suffix==='%'?v:v;
+  const lbl=suffix==='%'?N(v,1)+'%':R(v);
+  document.getElementById(rangeId+'v').textContent=lbl;
+  calcSim();
+}
+
+function calcSim(){
+  const cps=Math.min(10,Math.max(0,gv('s_cps')));
+  const ticket=Math.min(10000,Math.max(0,gv('s_ticket')));
+  const inv=Math.max(0,gv('s_inv'));
+  const conv=Math.min(10,Math.max(0,gv('s_conv')));
+
+  // Sync ranges
+  syncRangeVal('s_cps_r','s_cps_rv',cps,'');
+  syncRangeVal('s_ticket_r','s_ticket_rv',ticket,'');
+  syncRangeVal('s_inv_r','s_inv_rv',inv,'');
+  syncRangeVal('s_conv_r','s_conv_rv',conv,'%');
+
+  document.getElementById('s_cps_r').value=cps;
+  document.getElementById('s_ticket_r').value=ticket;
+  document.getElementById('s_inv_r').value=inv;
+  document.getElementById('s_conv_r').value=conv;
+
+  const sess=cps>0?inv/cps:0;
+  const leads=sess*(conv/100);
+  const fat=leads*ticket;
+  const lucro=fat-inv;
+  const roi=inv>0?lucro/inv*100:0;
+  const roas=inv>0?fat/inv:0;
+  const cpa=leads>0?inv/leads:0;
+  const be=ticket>0?Math.ceil(inv/ticket):0;
+
+  // FAT + ROI
+  setTxt('s_fat',R(fat));
+  const roiEl=document.getElementById('s_roi');
+  if(roiEl){roiEl.textContent=(roi>=0?'+':'')+N(roi,1)+'%';roiEl.className='roi-val '+roiQuality(roi)}
+
+  // Results
+  setTxt('sr_sess_v',N(sess,0));
+  setTxt('sr_leads_v',N(leads,1));
+  setTxt('sr_roas_v',N(roas,2)+'×');
+  setTxt('sr_cpa_v',leads>0?R(cpa):'∞');
+  setTxt('sr_lucro_v',R(lucro));
+  setTxt('sr_be_v',be>0?be+' conv.':'—');
+
+  // Quality badges
+  const cpsQ=cpsQuality(cps);
+  const tkQ=ticketQuality(ticket);
+  const cvQ=convQuality(conv);
+  const roasQ=roasQuality(roas);
+  const cpaQ=cpa>0?cpaQuality(ticket,cpa):{cls:'q-bd',label:'∞'};
+
+  setQBadge('s_cps_q',cpsQ);
+  setQBadge('s_ticket_q',tkQ);
+  setQBadge('s_conv_q',cvQ);
+  setQBadge('sr_roas_q',roasQ);
+  setQBadge('sr_cpa_q',cpaQ);
+
+  // Indicator bars
+  const cpsBar=document.getElementById('s_cps_bar');
+  if(cpsBar){cpsBar.style.width=cpsQ.bar+'%';cpsBar.style.background=cpsQ.clr}
+  const tkBar=document.getElementById('s_ticket_bar');
+  if(tkBar){tkBar.style.width=tkQ.bar+'%';tkBar.style.background=tkQ.clr}
+  const cvBar=document.getElementById('s_conv_bar');
+  if(cvBar){cvBar.style.width=cvQ.bar+'%';cvBar.style.background=cvQ.clr}
+
+  // Result card colors
+  setRCard('sr_roas',roas>=5?'res-card rc-ex':roas>=3?'res-card rc-gd':roas>=1.5?'res-card rc-md':'res-card rc-bd');
+  setRCard('sr_lucro',lucro>=0?'res-card rc-ex':'res-card rc-bd');
+  setRCard('sr_cpa',leads>0?(cpa/ticket<=.4?'res-card rc-ex':cpa/ticket<=.7?'res-card rc-gd':'res-card rc-md'):'res-card rc-bd');
+  setRCard('sr_leads',leads>=5?'res-card rc-ex':leads>=2?'res-card rc-gd':leads>0?'res-card rc-md':'res-card rc-bd');
+
+  // Trigger cenarios update
+  renderCenarios();
+}
+
+function syncRangeVal(rangeId,labelId,v,suffix){
+  const el=document.getElementById(rangeId);
+  if(el && v>=+el.min && v<=+el.max) el.value=v;
+  const lbl=document.getElementById(labelId);
+  if(lbl) lbl.textContent=suffix==='%'?N(v,1)+'%':R(v);
+}
+
+/*──────────────────────────────────
+  CENÁRIOS
+──────────────────────────────────*/
+function calcCenario(mult){
+  const cps=gv('s_cps'),ticket=gv('s_ticket'),inv=gv('s_inv'),conv=gv('s_conv');
+  const effConv=Math.min(10,conv*mult);
+  const sess=cps>0?inv/cps:0;
+  const leads=sess*(effConv/100);
+  const fat=leads*ticket;
+  const lucro=fat-inv;
+  const roi=inv>0?lucro/inv*100:0;
+  const roas=inv>0?fat/inv:0;
+  const cpa=leads>0?inv/leads:0;
+  return{sess,leads,fat,lucro,roi,roas,cpa,effConv};
+}
+
+function getBottleneck(cps,ticket,inv,conv){
+  const base=cps>0?(inv/cps)*(conv/100)*ticket:0;
+  const delta=0.10;
+  const gains=[
+    {name:'Custo/Sessão', icon:'⚡', gain:base>0?(cps*(1-delta)>0?(inv/(cps*(1-delta)))*(conv/100)*ticket-base:0)/base:0, action:`Reduzir CPS para ${R(cps*(1-delta),2)}`},
+    {name:'Ticket Médio', icon:'💰', gain:base>0?((inv/cps)*(conv/100)*ticket*(1+delta)-base)/base:0, action:`Aumentar ticket para ${R(ticket*(1+delta))}`},
+    {name:'Investimento', icon:'📈', gain:base>0?((inv*(1+delta)/cps)*(conv/100)*ticket-base)/base:0, action:`Investir ${R(inv*(1+delta))}`},
+    {name:'Taxa Conv.',   icon:'🎯', gain:base>0?((inv/cps)*(conv*(1+delta)/100)*ticket-base)/base:0, action:`Melhorar conv. para ${N(conv*(1+delta),1)}%`},
+  ];
+  return gains.sort((a,b)=>b.gain-a.gain)[0];
+}
+
+function renderKpis(data,prefix){
+  const kpisEl=document.getElementById(prefix+'_kpis');
+  if(!kpisEl) return;
+  kpisEl.innerHTML=`
+    <div class="cen-kpi-row"><span class="cen-kpi-k">Sessões</span><span class="cen-kpi-v">${N(data.sess,0)}</span></div>
+    <div class="cen-kpi-row"><span class="cen-kpi-k">Conversões</span><span class="cen-kpi-v">${N(data.leads,1)}</span></div>
+    <div class="cen-kpi-row"><span class="cen-kpi-k">ROAS</span><span class="cen-kpi-v">${N(data.roas,2)}×</span></div>
+    <div class="cen-kpi-row"><span class="cen-kpi-k">CPA</span><span class="cen-kpi-v">${data.leads>0?R(data.cpa):'∞'}</span></div>
+    <div class="cen-kpi-row"><span class="cen-kpi-k">ROI</span><span class="cen-kpi-v">${(data.roi>=0?'+':'')+N(data.roi,1)}%</span></div>
+  `;
+}
+
+function renderCenarios(){
+  const cps=gv('s_cps'),ticket=gv('s_ticket'),inv=gv('s_inv'),conv=gv('s_conv');
+  const mults={pess:0.5,mod:0.75,base:1,opt:1.5};
+  const results={};
+  for(const[k,m] of Object.entries(mults)){
+    const d=calcCenario(m);
+    results[k]=d;
+    setTxt('c_'+k+'_fat',R(d.fat));
+    renderKpis(d,'c_'+k);
+    const bt=getBottleneck(cps,ticket,inv,Math.min(10,conv*m));
+    const ggEl=document.getElementById('c_'+k+'_gg');
+    if(ggEl) ggEl.textContent=bt.icon+' '+bt.name;
+    setTxt('c_'+k+'_ins',bt.action+` (+${N(bt.gain*100,1)}%)`);
+    // table
+    setTxt('ct_'+k+'_fat',R(d.fat));
+    setTxt('ct_'+k+'_roas',N(d.roas,2)+'×');
+    setTxt('ct_'+k+'_leads',N(d.leads,1));
+    setTxt('ct_'+k+'_cpa',d.leads>0?R(d.cpa):'∞');
+    setTxt('ct_'+k+'_roi',(d.roi>=0?'+':'')+N(d.roi,1)+'%');
+  }
+  // Cruzamento com situação atual
+  const fatAtual=gv('a_fat'),convAtual=gv('a_conv');
+  const roasAtual=gv('a_roas'),cpaAtual=gv('a_leads')>0?gv('a_inv')/gv('a_leads'):0;
+  const baseFat=results.base.fat;
+  const fatDiff=baseFat>0?(fatAtual-baseFat)/baseFat*100:0;
+  const convDiff=results.base.effConv>0?(convAtual-results.base.effConv)/results.base.effConv*100:0;
+  const roasDiff=results.base.roas>0?(roasAtual-results.base.roas)/results.base.roas*100:0;
+  const cpaDiff=results.base.cpa>0&&cpaAtual>0?(cpaAtual-results.base.cpa)/results.base.cpa*100:0;
+
+  setTxt('cross_fat_diff',(fatDiff>=0?'+':'')+N(fatDiff,1)+'%');
+  setTxt('cross_fat_sub',`Real: ${R(fatAtual)} vs Simulado: ${R(baseFat)}`);
+  setTxt('cross_conv_diff',(convDiff>=0?'+':'')+N(convDiff,1)+'%');
+  setTxt('cross_conv_sub',`Real: ${N(convAtual,1)}% vs Simulado: ${N(results.base.effConv,1)}%`);
+  setTxt('cross_roas_diff',(roasDiff>=0?'+':'')+N(roasDiff,1)+'%');
+  setTxt('cross_roas_sub',`Real: ${N(roasAtual,1)}× vs Simulado: ${N(results.base.roas,2)}×`);
+  setTxt('cross_cpa_diff',cpaAtual>0?(cpaDiff>=0?'+':'')+N(cpaDiff,1)+'%':'—');
+  setTxt('cross_cpa_sub',cpaAtual>0?`Real: ${R(cpaAtual)} vs Simulado: ${results.base.leads>0?R(results.base.cpa):'∞'}`:'Leads não informados');
+
+  const crossCards=['cross_fat_diff','cross_conv_diff','cross_roas_diff','cross_cpa_diff'];
+  [fatDiff,convDiff,roasDiff,-cpaDiff].forEach((v,i)=>{
+    const card=document.getElementById(crossCards[i])?.parentElement;
+    if(card) card.className='res-card '+(v>=10?'rc-ex':v>=-10?'rc-gd':v>=-20?'rc-md':'rc-bd');
+  });
+}
+
+function applyCenario(mult){
+  const conv=gv('s_conv');
+  const nc=+(Math.min(10,conv*mult).toFixed(1));
+  document.getElementById('s_conv').value=nc;
+  calcSim();
+  showPage('sim');
+  showToast('Cenário aplicado no Simulador!');
+}
+
+/*──────────────────────────────────
+  SEMESTRAL
+──────────────────────────────────*/
+function calcSem(){
+  const baseInv=gv('sem_inv');
+  const cresc=gv('sem_cresc')/100;
+  const mesIdxVal=parseInt(document.getElementById('sem_mes')?.value)||0;
+  const roas_p=gv('sem_roas_p')||2;
+  const roas_m=gv('sem_roas_m')||4;
+  const roas_o=gv('sem_roas_o')||7;
+  const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  const rows=[];
+  for(let i=0;i<6;i++){
+    const inv=baseInv*Math.pow(1+cresc,i);
+    const inv_p=inv*0.85;
+    const inv_m=inv;
+    const inv_o=inv*1.15;
+    const fat_p=inv_p*roas_p;
+    const fat_m=inv_m*roas_m;
+    const fat_o=inv_o*roas_o;
+    const mes=meses[(mesIdxVal+i)%12];
+    rows.push({mes,inv,fat_p,fat_m,fat_o});
+  }
+
+  const allFats=rows.flatMap(r=>[r.fat_p,r.fat_m,r.fat_o]);
+  const maxFat=Math.max(...allFats)||1;
+
+  const barsEl=document.getElementById('sem_bars');
+  const labelsEl=document.getElementById('sem_bar_labels');
+  if(barsEl){
+    barsEl.innerHTML=rows.map(r=>{
+      const hp=Math.max(4,(r.fat_p/maxFat)*160);
+      const hm=Math.max(4,(r.fat_m/maxFat)*160);
+      const ho=Math.max(4,(r.fat_o/maxFat)*160);
+      return '<div style="flex:1;display:flex;align-items:flex-end;gap:2px">'
+        +'<div class="bar-fill" title="'+R(r.fat_p)+'" style="height:'+hp+'px;flex:1;background:linear-gradient(180deg,#EF4444 0%,rgba(239,68,68,.35) 100%);border-radius:4px 4px 0 0"></div>'
+        +'<div class="bar-fill" title="'+R(r.fat_m)+'" style="height:'+hm+'px;flex:1;background:linear-gradient(180deg,#F59E0B 0%,rgba(245,158,11,.35) 100%);border-radius:4px 4px 0 0"></div>'
+        +'<div class="bar-fill" title="'+R(r.fat_o)+'" style="height:'+ho+'px;flex:1;background:linear-gradient(180deg,#10B981 0%,rgba(16,185,129,.35) 100%);border-radius:4px 4px 0 0"></div>'
+        +'</div>';
+    }).join('');
+  }
+  if(labelsEl){
+    labelsEl.innerHTML=rows.map(r=>'<div style="flex:1;text-align:center;font-size:10px;color:var(--txt3);font-weight:600">'+r.mes+'</div>').join('');
+  }
+
+  const totalMod=rows.reduce((s,r)=>s+r.fat_m,0);
+  setTxt('sem_total',R(totalMod));
+  setTxt('sem_last',R(rows[5].fat_m));
+  const growth=rows[0].fat_m>0?(rows[5].fat_m-rows[0].fat_m)/rows[0].fat_m*100:0;
+  setTxt('sem_growth',(growth>=0?'+':'')+N(growth,1)+'%');
+
+  const tbody=document.getElementById('sem_table_body');
+  if(tbody){
+    tbody.innerHTML=rows.map((r,i)=>'<div class="st-row" style="grid-template-columns:0.8fr 0.9fr 1fr 1fr 1fr;'+(i===5?'font-weight:800;color:var(--txt)':'')+'"><div>'+r.mes+'</div><div>'+R(r.inv)+'</div><div style="color:#EF4444">'+R(r.fat_p)+'</div><div style="color:#F59E0B">'+R(r.fat_m)+'</div><div style="color:#10B981">'+R(r.fat_o)+'</div></div>').join('');
+  }
+}
+
+function openSave(){document.getElementById('save_modal').classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.getElementById('save_modal').addEventListener('click',function(e){if(e.target===this)closeModal('save_modal')});
+
+function doSave(){
+  const name=document.getElementById('snap_name').value.trim()||'Snapshot '+new Date().toLocaleTimeString('pt-BR');
+  const snap={
+    name,ts:new Date().toLocaleString('pt-BR'),
+    data:{
+      s_cps:gv('s_cps'),s_ticket:gv('s_ticket'),s_inv:gv('s_inv'),s_conv:gv('s_conv'),
+      a_meta:gv('a_meta'),a_dia:gv('a_dia'),a_dias:gv('a_dias'),a_fat:gv('a_fat'),
+      a_inv:gv('a_inv'),a_cps:gv('a_cps'),a_ticket:gv('a_ticket'),a_conv:gv('a_conv'),
+      a_leads:gv('a_leads'),a_sess:gv('a_sess'),a_roas:gv('a_roas'),
+      sem_inv:gv('sem_inv'),sem_cresc:gv('sem_cresc'),
+    }
+  };
+  snapshots.unshift(snap);
+  document.getElementById('snap_name').value='';
+  renderSnapList();
+  showToast('Snapshot "'+name+'" salvo!');
+}
+
+function loadSnap(idx){
+  const s=snapshots[idx];if(!s) return;
+  for(const[k,v] of Object.entries(s.data)){
+    const el=document.getElementById(k);
+    if(el) el.value=v;
+  }
+  calcSim();updateAtual();calcSem();
+  closeModal('save_modal');
+  showToast('Snapshot "'+s.name+'" carregado!');
+}
+
+function deleteSnap(idx){
+  snapshots.splice(idx,1);
+  renderSnapList();
+}
+
+function renderSnapList(){
+  const list=document.getElementById('snap_list');
+  if(!list) return;
+  if(!snapshots.length){list.innerHTML='<div class="no-snaps">Nenhum snapshot salvo ainda</div>';return}
+  list.innerHTML=snapshots.map((s,i)=>`
+    <div class="snap-item">
+      <div><div class="si-name">${s.name}</div><div class="si-meta">${s.ts} · Inv: ${R(s.data.s_inv)} · Conv: ${N(s.data.s_conv,1)}%</div></div>
+      <div class="si-actions">
+        <button class="snap-btn sb-load" onclick="loadSnap(${i})">↓ Carregar</button>
+        <button class="snap-btn sb-del" onclick="deleteSnap(${i})">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+/*──────────────────────────────────
+  FAQ
+──────────────────────────────────*/
+function toggleFaq(el){
+  const item=el.parentElement;
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen) item.classList.add('open');
+}
+
+/*──────────────────────────────────
+  SCROLL REVEAL
+──────────────────────────────────*/
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')});
+},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/*──────────────────────────────────
+  TOAST
+──────────────────────────────────*/
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+/*──────────────────────────────────
+  INIT
+──────────────────────────────────*/
+calcSim();
+updateAtual();
+calcSem();
+</script>
+</body>
+</html>
